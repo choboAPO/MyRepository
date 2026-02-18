@@ -30,20 +30,20 @@ handle_up() {
     echo "Using GCP project ID: ${project_id}"
     echo "--------------------------------------------------"
 
-    read -rsp "CrowdStrike API Client ID: " fid
+    read -rsp "CrowdStrike API Client ID: " FID
     echo
-    read -rsp "CrowdStrike API Client SECRET: " fsecret
+    read -rsp "CrowdStrike API Client SECRET: " FSECRET
     echo
     read -rp "Bucket name: " bucket_name
 
     # Validate inputs
-    if [[ -z "${fid}" ]] || [[ -z "${fsecret}" ]]; then
+    if [[ -z "${FID}" ]] || [[ -z "${FSECRET}" ]]; then
         die "You must specify a valid CrowdStrike API Client ID and SECRET"
     fi
 
     # Verify the CrowdStrike API credentials
     echo "Verifying CrowdStrike API credentials..."
-    cs_falcon_cloud="us-1"
+    cs_falcon_cloud="us-2"
     response_headers=$(mktemp)
     trap 'rm -f "${response_headers}"' EXIT
 
@@ -57,8 +57,8 @@ handle_up() {
     fi
 
     terraform -chdir=existing apply -compact-warnings \
-        --var "falcon_client_id=${fid}" \
-        --var "falcon_client_secret=${fsecret}" \
+        --var "falcon_client_id=${FID}" \
+        --var "falcon_client_secret=${FSECRET}" \
         --var "project_id=${project_id}" \
         --var "base_url=$(cs_cloud)" \
         --var "bucket_name=${bucket_name}" \

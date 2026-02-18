@@ -53,10 +53,18 @@ cs_cloud() {
     esac
 }
 
+
+#json_value() {
+#    KEY=$1
+#    num="eyJhbGciOiJSUzI1NiIsImtpZCI6InB1YmxpYzo3ODdlZjkxZC01YzMxLTQ3YzktYjg0Ni1kNDIzNTk1M2FmYWEiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOltdLCJjbGllbnRfaWQiOiI2OGUwMjc4NDU0Y2U0MDU3OWEyNWVjZDk3NWQwYzNkMSIsImV4cCI6MTc3MDkwNjM5MywiZXh0Ijp7InN1Yl90eXBlIjoiY2xpZW50In0sImlhdCI6MTc3MDkwNDU5MywiaXNzIjoiaHR0cHM6Ly9hcGkuY3Jvd2RzdHJpa2UuY29tLnRvZG8vIiwianRpIjoiOTc1MWZlZDYtMzAyOC00OWYwLWI4ZTQtOGE3NjdhOTFiNTBjIiwibmJmIjoxNzcwOTA0NTkzLCJzY3AiOltdLCJzdWIiOiI2OGUwMjc4NDU0Y2U0MDU3OWEyNWVjZDk3NWQwYzNkMSIsInN1Yl90eXBlIjoiY2xpZW50In0.BQrPB5vRZ1bLaAKFDqJi5dz_wYc51vMHxbRGf27hNpq7h4ySt2m_3JEdtuE47A_Bi9-fEmxc681Z01PBsI16DtoKEp3wHnhYOFnhd_XCujyKAT0y0iMCP36OHGfwUGqplRiIHU096cyluJ5za0RIamY8ItDDKyrBeAVi3AMPzsAamFqWBXbJRc1DeB1CRCevwRg8WFYonw_KHJpLZ7FITv2KzCUJU_Vtrhkn26dVxGy8BWssObc7RObP2qGmW5Cnj90TbQ72M46pnToF0i-mxlXTb0icHbF-3szhSvqznzNSP-R4cHuqjUSYUjMk9qZRS5vfLiU-kmSRSCgAlSVnak2ett0Pc9MBk1ZFi06ekMUcJvchrL6wX1LrFg1LbnuHxIdDaEVLkfWj4T515JDhT6rbRMzvJaOxRg40d61k8gGd412tMmHLZNl-cQYGh2Hb9lZCenAiJcMdnAb7JsZ30macq_1T8yUM9CyrcV8BKPgK8lfZvRmuVhV6iEN4qDcCEwmY3xVlMhjPrGIDhZyWi3AT-RDi4XN1VFnycSNm9MIryOL15sObhf-ZHSIkd33R9p5l5iAxF1YLez7v0oAaSdzL9xZxkVbFdI5lYWAtW7xZmpeYBsBP79d9zGr3LzOC1HxiGy7k91zJ92TTYdxwLRMwe18hlFMEz51Mf5Ru0ko"
+#    awk -F"[,:}]" '{for(i=1;i<=NF;i++){if($i~/'"$KEY"'\042/){print $(i+1)}}}' | tr -d '"' | sed -n "${num}p"
+#}
+#
 json_value() {
     KEY=$1
-    num=$2
-    awk -F"[,:}]" '{for(i=1;i<=NF;i++){if($i~/'"$KEY"'\042/){print $(i+1)}}}' | tr -d '"' | sed -n "${num}p"
+    local input_data="${2:-$(cat)}"
+    
+    echo "$input_data" | awk -F"[,:}]" '{for(i=1;i<=NF;i++){if($i~/'"$KEY"'\042/){print $(i+1)}}}' | tr -d '"' | head -n 1
 }
 
 die() {
@@ -70,6 +78,8 @@ cs_verify_auth() {
     if ! command -v curl > /dev/null 2>&1; then
         die "The 'curl' command is missing. Please install it before continuing. Aborting..."
     fi
+    echo ${FID}
+    echo ${FSECRET}
     token_result=$(echo "client_id=$FID&client_secret=$FSECRET" | \
                 curl -X POST -s -L "https://$(cs_cloud)/oauth2/token" \
                     -H 'Content-Type: application/x-www-form-urlencoded; charset=utf-8' \
